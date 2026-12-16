@@ -6,7 +6,7 @@ A modelagem organiza o fluxo logístico desde a definição geográfica das rota
 
 ![Diagrama do Modelo Entidade-Relacionamento — Rota Regional](mer_rota_regional.png)
 
-*Fonte: Elaborado pelos autores (2026), extraído da Figura 1 do relatório técnico do projeto.*
+
 
 ## Visão das entidades e seus papéis
 - **ROTA:** agrupa regiões/zonas de entrega (ex.: *Rota Norte*, *Rota Local*, *Rota Leste*, *Rota Sul*).
@@ -19,6 +19,21 @@ A modelagem organiza o fluxo logístico desde a definição geográfica das rota
 - **MOTORISTA:** registra os condutores responsáveis pelas viagens.
 - **ROMANEIO:** representa a viagem/carga planejada para uma `ROTA`, um `VEICULO` e um `MOTORISTA`, acompanhando status e peso total acumulado.
 - **ITEM_ROMANEIO:** detalha os itens de pedido alocados em um `ROMANEIO`, separando quantidade separada, quantidade entregue e quantidade avariada.
+
+## Mapeamento Relacional
+
+Abaixo está o mapeamento das tabelas e atributos do esquema relacional, destacando as chaves primárias (**PK**) e chaves estrangeiras (**FK**):
+
+- **ROTA:** `id_rota` (PK), `nome`
+- **CIDADE:** `id_cidade` (PK), `nome`, `cep`, `id_rota` (FK -> `ROTA.id_rota`)
+- **CLIENTE:** `id_cliente` (PK), `razao_social`, `cnpj`, `telefone`, `email`, `endereco`, `id_cidade` (FK -> `CIDADE.id_cidade`)
+- **MOTORISTA:** `id_motorista` (PK), `nome`, `cnh`
+- **VEICULO:** `id_veiculo` (PK), `placa`, `modelo`, `capacidade_carga_kg`
+- **PRODUTO:** `id_produto` (PK), `nome`, `descricao`, `peso_kg`, `preco_unitario`, `qtd_estoque`, `qtd_avaria`
+- **PEDIDO:** `id_pedido` (PK), `data_pedido`, `status`, `id_cliente` (FK -> `CLIENTE.id_cliente`)
+- **ITEM_PEDIDO:** `id_item_pedido` (PK), `id_pedido` (FK -> `PEDIDO.id_pedido`), `id_produto` (FK -> `PRODUTO.id_produto`), `quantidade`
+- **ROMANEIO:** `id_romaneio` (PK), `data_saida`, `status`, `peso_total_kg`, `id_rota` (FK -> `ROTA.id_rota`), `id_veiculo` (FK -> `VEICULO.id_veiculo`), `id_motorista` (FK -> `MOTORISTA.id_motorista`)
+- **ITEM_ROMANEIO:** `id_item_romaneio` (PK), `id_romaneio` (FK -> `ROMANEIO.id_romaneio`), `id_item_pedido` (FK -> `ITEM_PEDIDO.id_item_pedido`), `qtd_separada`, `qtd_entregue`, `qtd_avaria`
 
 ## Principais relacionamentos e cardinalidades
 - **Rota ↔ Cidade (1:N):** uma rota engloba várias cidades; cada cidade pertence a uma rota.
